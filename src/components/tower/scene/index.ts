@@ -47,6 +47,8 @@ export interface TowerOptions {
 	doors: DoorSpec[];
 	/** The self-portrait hung beside the strings on the making tier. */
 	portrait: PortraitSpec;
+	/** Whether the sun casts shadows (default true). */
+	shadows?: boolean;
 	/** Called if the GPU drops the context; the caller tears the scene down (the still climb takes over). */
 	onLost?: () => void;
 	/**
@@ -112,7 +114,6 @@ const pointerInUi = (t: EventTarget | null) =>
 
 export async function createTowerScene(opts: TowerOptions): Promise<TowerHandle> {
 	const root = document.documentElement;
-	const params = new URLSearchParams(location.search);
 
 	const sections = opts.tiers.map((id) => document.getElementById(`tier-${id}`));
 	if (sections.some((s) => !s)) throw new Error('tower: tier sections missing');
@@ -125,7 +126,7 @@ export async function createTowerScene(opts: TowerOptions): Promise<TowerHandle>
 	let narrow = isNarrow();
 	const scene = new THREE.Scene();
 	const camera = new THREE.PerspectiveCamera(narrow ? 54 : 40, window.innerWidth / window.innerHeight, 0.4, 3000);
-	const stage = createRenderer(opts.canvas, scene, camera, { shadows: !params.has('noshadow') });
+	const stage = createRenderer(opts.canvas, scene, camera, { shadows: opts.shadows ?? true });
 	const tower = new THREE.Group();
 	scene.add(tower);
 	let world: ReturnType<typeof buildWorld>;

@@ -126,6 +126,7 @@ async function start() {
 			tiers: props.tiers,
 			doors: props.doors,
 			portrait: props.portrait,
+			shadows: !new URLSearchParams(location.search).has('noshadow'),
 			onLost() {
 				lost = true;
 				stop();
