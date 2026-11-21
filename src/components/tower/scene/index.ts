@@ -49,7 +49,7 @@ export interface TowerOptions {
 	portrait: PortraitSpec;
 	/** Whether the sun casts shadows (default true). */
 	shadows?: boolean;
-	/** Called if the GPU drops the context; the caller tears the scene down (the still climb takes over). */
+	/** Called if the GPU drops the context; the caller tears the scene down (and may build a new one). */
 	onLost?: () => void;
 	/**
 	 * Called as the scene takes the climb over: whatever ran the panels until then (the still

@@ -4,13 +4,16 @@
  * Mounted with `client:only`, so without JavaScript nothing of it exists. Once the page has
  * painted it checks the visitor can take it (WebGL 2, no reduced-motion preference, no
  * Save-Data), and only then downloads the scene and Three.js as a separate chunk. Without it, or
- * on any failure on the way (no GPU, a failed download, a lost context), the page climbs over the
- * still picture instead (./still-climb.ts).
+ * on any failure on the way (no GPU, a failed download), the page climbs over the still picture
+ * instead (./still-climb.ts).
+ *
+ * A lost GPU context brings the tower back once (see `gpu` below): without shadows when it came
+ * early with them on, as it was otherwise. A further loss leaves the still picture.
  *
  * While the scene is live it also mounts game mode's UI (TowerGame), handing it the scene handle.
  *
- * Debug: `?no3d` keeps the still climb, `?noshadow` renders without shadows, `?why3d` shows why
- * the visitor got the live tower or the still picture (./why3d.ts).
+ * Debug: `?no3d` keeps the still climb, `?noshadow` renders the whole visit without shadows,
+ * `?why3d` shows why the visitor got the live tower or the still picture (./why3d.ts).
  */
 import { computed, markRaw, nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue';
 import { endLoading } from './mode';
@@ -51,8 +54,43 @@ const gameUi = ref<InstanceType<typeof TowerGame> | null>(null);
 let handle: TowerHandle | null = null;
 let starting = false;
 let alive = true;
-let lost = false;
 let motion: MediaQueryList | null = null;
+
+/** A loss this soon after the tower went live, with shadows on, is taken for the shadow bug below. */
+const EARLY_LOSS_MS = 3000;
+
+/**
+ * This visit's answer to a lost GPU context; nothing is kept between visits, so every visit
+ * starts with shadows. Some GPUs (the Pixel 10's PowerVR D-Series) lose the context on the first
+ * frame drawn with shadows, a driver bug: a loss on the way up or within EARLY_LOSS_MS of going
+ * live, with shadows on, brings the tower straight back without them. Any other loss brings it
+ * back as it was. One comeback a visit: a further loss leaves the still picture (Chrome blocks a
+ * site's WebGL after two losses within two minutes, so trying again would not help anyway).
+ */
+const gpu = {
+	shadows: !new URLSearchParams(location.search).has('noshadow'),
+	/** When the tower went live (performance.now()); 0 while it is on the way up. */
+	liveAt: 0,
+	cameBack: false,
+	gaveUp: false,
+};
+
+/**
+ * Decides what a lost context leads to, by the rules on `gpu`, and reports it to ?why3d. True
+ * when the tower comes back.
+ */
+function lostContext() {
+	if (gpu.cameBack) {
+		gpu.gaveUp = true;
+		return false;
+	}
+	gpu.cameBack = true;
+	const after = gpu.liveAt ? `${((performance.now() - gpu.liveAt) / 1000).toFixed(1)}s after going live` : 'on the way up';
+	const early = gpu.shadows && (!gpu.liveAt || performance.now() - gpu.liveAt < EARLY_LOSS_MS);
+	if (early) gpu.shadows = false;
+	why3d.outcome(`the GPU context was lost ${after}: ${early ? 'back without shadows for this visit' : 'back as it was, once'}`);
+	return true;
+}
 
 function hasWebGL2() {
 	try {
@@ -66,7 +104,7 @@ function hasWebGL2() {
 
 /** What keeps the live tower off for this visitor, or null when nothing does. */
 function blocker() {
-	if (lost) return 'the GPU context was lost';
+	if (gpu.gaveUp) return 'the GPU context was lost again after coming back';
 	if (motion?.matches) return 'reduced motion';
 	if (new URLSearchParams(location.search).has('no3d')) return '?no3d';
 	const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
@@ -117,6 +155,10 @@ async function start() {
 		return;
 	}
 	starting = true;
+	gpu.liveAt = 0;
+	// a context lost while the scene is still being built: this start finishes first, then decides
+	let lostOnTheWay = false;
+	let comeBack = false;
 	try {
 		await afterFirstPaint();
 		const { createTowerScene } = await import('./scene');
@@ -126,16 +168,27 @@ async function start() {
 			tiers: props.tiers,
 			doors: props.doors,
 			portrait: props.portrait,
-			shadows: !new URLSearchParams(location.search).has('noshadow'),
+			shadows: gpu.shadows,
 			onLost() {
-				lost = true;
-				stop();
+				const again = lostContext();
+				if (starting) {
+					lostOnTheWay = true;
+					comeBack = again;
+				} else if (again) {
+					// the still climb holds the page until the new scene takes it over again
+					teardown();
+					start();
+				} else stop();
 			},
 			// the still climb lets go of the page (the same climb) as the scene takes it over
 			onActivate: () => stopStill(),
 		});
-		if (!alive || blocker()) stop();
-		else live.value = markRaw(handle);
+		if (lostOnTheWay) teardown();
+		else if (!alive || blocker()) stop();
+		else {
+			live.value = markRaw(handle);
+			gpu.liveAt = performance.now();
+		}
 	} catch (err) {
 		console.warn('tower: staying on the still picture', err);
 		stop();
@@ -143,12 +196,14 @@ async function start() {
 		starting = false;
 		// whatever went wrong on the way, the page climbs without it
 		if (!handle) goStill();
-		why3d.outcome(handle ? 'live 3D' : `still picture: ${blocker() ?? 'the start failed (see above)'}`);
+		if (comeBack && alive) start();
+		else why3d.outcome(handle ? `live 3D${gpu.shadows ? '' : ', without shadows'}` : `still picture: ${blocker() ?? 'the start failed (see above)'}`);
 		endLoading();
 	}
 }
 
-function stop() {
+/** Takes the scene down and hands the page to the still climb. */
+function teardown() {
 	if (!handle) return;
 	// leave game mode (page classes, inert, focus) before the scene it runs in goes away
 	gameUi.value?.shutdown();
@@ -157,6 +212,11 @@ function stop() {
 	handle = null;
 	generation.value++;
 	goStill();
+}
+
+function stop() {
+	if (!handle) return;
+	teardown();
 	why3d.outcome(`still picture: ${blocker() ?? 'the tower stopped'}`);
 }
 
