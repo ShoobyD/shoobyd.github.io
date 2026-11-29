@@ -47,6 +47,15 @@
         ],
         "createdAt": "2026-11-10T01:15:02.926Z",
         "reason": "decision mocks and alternate prototypes from the design exploration, not site surfaces; they predate DESIGN.md"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          ".impeccable/mocks/previews/favicon/index.html"
+        ],
+        "createdAt": "2026-11-29T23:30:38.637Z",
+        "reason": "Claude: local gitignored review page for favicon candidates; its ground echoes the site's limestone palette, not shipped UI"
       }
     ]
   }
