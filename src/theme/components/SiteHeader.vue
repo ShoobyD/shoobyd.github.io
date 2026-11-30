@@ -29,7 +29,8 @@ defineProps<{
 <template>
 	<header class="sd-header">
 		<a class="sd-header__brand" :href="homeHref">
-			<BrandMark />
+			<!-- as tall as the words beside it: from the name's capitals to the tagline's baseline -->
+			<BrandMark :size="35" />
 			<span>
 				<b class="sd-header__name">{{ brandName }}</b>
 				<small class="sd-header__tagline">{{ brandTagline }}</small>
@@ -67,6 +68,13 @@ defineProps<{
 	gap: var(--sd-space-3);
 	text-decoration: none;
 	border-radius: var(--sd-corner);
+}
+
+/* Top-aligned, not centred: the tagline's line box leaves room under its letters, so centring
+ * on the words' box would drop the tower below them. Its top meets the name's capitals. */
+.sd-header__brand > .sd-brand-mark {
+	align-self: flex-start;
+	margin-block-start: 0.5px;
 }
 
 .sd-header__name {
