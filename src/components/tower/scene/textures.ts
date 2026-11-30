@@ -59,14 +59,19 @@ export function brickTexture(rnd: Rng, anisotropy: number) {
 	return tex;
 }
 
-/** A soft cumulus puff of overlapping radial gradients, shaded darker at its belly. */
+/**
+ * A soft cumulus puff of overlapping radial gradients, shaded darker at its belly. Every puff is
+ * kept inside the canvas, or the sprite's edge would show the canvas's straight cut.
+ */
 export function cloudTexture(seed: number) {
 	const r = mulberry32(seed);
 	const { c, g } = canvas(256, 256);
+	const margin = 4;
 	for (let i = 0; i < 18; i++) {
-		const x = 50 + r() * 156;
-		const y = 92 + r() * 70 + (Math.abs(x - 128) / 128) * 20;
+		const u = r(), v = r();
 		const rad = 26 + r() * 46;
+		const x = Math.min(Math.max(50 + u * 156, rad + margin), 256 - rad - margin);
+		const y = 92 + v * 70 + (Math.abs(x - 128) / 128) * 20;
 		const gr = g.createRadialGradient(x, y, 0, x, y, rad);
 		const shade = y > 140 ? 228 : 255;
 		gr.addColorStop(0, `rgba(${shade},${shade},${shade},.55)`);
