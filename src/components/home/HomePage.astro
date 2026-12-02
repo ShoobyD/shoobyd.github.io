@@ -332,7 +332,8 @@ const elsewhere = [
 	/* ---------- the live 3D tower (html.webgl, set by TowerScene) ----------
 	 * The painted sky takes over from the CSS stars. Fingers: the browser takes vertical swipes
 	 * (the climb) and pinch-zoom, and leaves sideways swipes to the scene, where they strum the
-	 * guitar strings on the making tier. */
+	 * guitar strings on the making tier. Two fingers that start on the scene itself look around
+	 * instead (the scene cancels the browser's pinch for them: ../tower/scene/free-look.ts). */
 	html.webgl body {
 		touch-action: pan-y pinch-zoom;
 	}

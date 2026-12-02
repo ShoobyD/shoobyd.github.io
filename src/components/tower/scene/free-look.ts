@@ -86,8 +86,10 @@ export function createFreeLook(camera: THREE.Camera, inUi: (t: EventTarget | nul
 		pinch = null;
 		if (e.touches.length !== 2) return;
 		if (inUi(e.touches[0].target) || inUi(e.touches[1].target)) return;
-		// the game has the screen to itself; a zoomed-in page needs two fingers to pan around
+		// the game has the screen to itself, an open dialog (a gallery, the portrait) keeps its pinch
+		// for its picture, and a zoomed-in page needs two fingers to pan around
 		if (document.documentElement.classList.contains('tower-game')) return;
+		if (document.querySelector('dialog[open]')) return;
 		if ((window.visualViewport?.scale ?? 1) > 1.01) return;
 		pinch = { ...twoFingers(e.touches), claimed: false };
 	}

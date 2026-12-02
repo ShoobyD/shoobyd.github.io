@@ -189,8 +189,10 @@ export async function createTowerScene(opts: TowerOptions): Promise<TowerHandle>
 		const dy = e.clientY - pointer.lastY;
 		// a mouse or pen strums on any sweep; a finger only on a sideways swipe, because a vertical
 		// swipe is the scroll that climbs the tower (the page is `touch-action: pan-y` in 3D mode,
-		// so the browser leaves sideways moves to us and takes vertical ones as a scroll)
-		if (nearest === 4 && (e.pointerType !== 'touch' || Math.abs(dx) > Math.abs(dy))) {
+		// so the browser leaves sideways moves to us and takes vertical ones as a scroll); two fingers
+		// on the scene are looking around (./free-look.ts), not strumming
+		const looking = e.pointerType === 'touch' && !!freeLook?.touching;
+		if (nearest === 4 && !looking && (e.pointerType !== 'touch' || Math.abs(dx) > Math.abs(dy))) {
 			// each string the pointer crossed rings and sounds its note, harder for a faster sweep
 			const strength = Math.min(1, Math.max(0.35, Math.hypot(dx, dy) / 40));
 			for (const k of strings.track(pointer.ndc, camera)) {
@@ -306,13 +308,11 @@ export async function createTowerScene(opts: TowerOptions): Promise<TowerHandle>
 	// ---------- the frame ----------
 	let director: Director | null = null;
 	const shot = { pos: new THREE.Vector3(), look: new THREE.Vector3() };
-	// look around freely with the wheel button (./free-look.ts): only where there's a mouse to do it
+	// look around freely (./free-look.ts): with the wheel button, or with two fingers on a touch screen
 	let freeLook: FreeLook | null = null;
-	if (matchMedia('(pointer: fine)').matches) {
-		void import('./free-look').then((m) => {
-			if (!disposed) freeLook = m.createFreeLook(camera, pointerInUi);
-		});
-	}
+	void import('./free-look').then((m) => {
+		if (!disposed) freeLook = m.createFreeLook(camera, pointerInUi);
+	});
 	let time = 0;
 	let frames = 0;
 
