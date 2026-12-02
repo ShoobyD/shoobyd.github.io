@@ -21,6 +21,17 @@ export function createFreeLook(camera: THREE.Camera, inUi: (t: EventTarget | nul
 
 	const idle = () => view.yaw === 0 && view.pitch === 0 && view.zoom === 1 && pan.lengthSq() === 0;
 
+	/** Turns the view by a pointer move of (dx, dy) px: across around the tower, down over it, up from below. */
+	function turn(dx: number, dy: number) {
+		view.yaw -= dx * 0.006;
+		view.pitch = clamp(view.pitch + dy * 0.005, -0.5, 1.3);
+	}
+	/** Draws the view out by `factor` (in, below 1). */
+	function zoomBy(factor: number) {
+		view.zoom = clamp(view.zoom * factor, 0.25, 2.5);
+		returning = false;
+	}
+
 	function onMouseDown(e: MouseEvent) {
 		if (e.button !== 1 || inUi(e.target)) return;
 		e.preventDefault(); // no autoscroll
@@ -38,9 +49,7 @@ export function createFreeLook(camera: THREE.Camera, inUi: (t: EventTarget | nul
 			up.setFromMatrixColumn(camera.matrixWorld, 1);
 			pan.addScaledVector(right, -dx * k).addScaledVector(up, dy * k);
 		} else {
-			// across: the tower turns with the pointer; down: over it, up: from below
-			view.yaw -= dx * 0.006;
-			view.pitch = clamp(view.pitch + dy * 0.005, -0.5, 1.3);
+			turn(dx, dy);
 		}
 	}
 	function onMouseUp(e: MouseEvent) {
@@ -49,8 +58,7 @@ export function createFreeLook(camera: THREE.Camera, inUi: (t: EventTarget | nul
 	function onWheel(e: WheelEvent) {
 		if (!e.ctrlKey || inUi(e.target)) return;
 		e.preventDefault(); // not the browser's page zoom
-		view.zoom = clamp(view.zoom * Math.exp(e.deltaY * 0.0015), 0.25, 2.5);
-		returning = false;
+		zoomBy(Math.exp(e.deltaY * 0.0015));
 	}
 	function onKey(e: KeyboardEvent) {
 		if (e.key === 'Escape') returning = true;
