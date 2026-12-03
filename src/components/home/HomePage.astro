@@ -285,11 +285,17 @@ const elsewhere = [
 	/>
 </Base>
 
+<script>
+	import { createDetents } from './detents';
+
+	createDetents();
+</script>
+
 <style is:global>
 	/* ---------- the climb (see ../components/tower/mode.ts) ----------
 	 * The page is the climb: the sky darkens from dawn at the base to night at the summit. The
 	 * climb does its own smoothing, so jumps (gauge links, keys) are instant; the header stays put
-	 * over it. (`:root` keeps these level
+	 * over it. A fast scroll halts on each tier's park and stop (./detents.ts). (`:root` keeps these level
 	 * with the components' own scoped rules, which they override.) */
 	body {
 		background: var(--sd-sky-climb);

@@ -36,6 +36,9 @@ defineProps<{
 		:data-stops="stops"
 		:style="stops ? { '--stops': stops } : undefined"
 	>
+		<!-- the scroll's rests: the tier's park, and each of its stops half a viewport apart (a fast
+		     scroll can't run past one, ./detents.ts) -->
+		<span v-for="k in stops || 1" :key="k" class="tier__detent" :style="{ '--k': k - 1 }" aria-hidden="true" />
 		<ArchPanel as="article" class="tier__panel" data-tier-panel>
 			<!-- the keystone, as the handle of the bottom sheet the panel becomes on narrow screens -->
 			<button class="tier__sheet" type="button" :aria-label="sheetLabel" aria-expanded="true" data-sheet-handle>
@@ -70,6 +73,15 @@ defineProps<{
 	position: relative;
 	block-size: 150vh;
 	scroll-margin-block-start: 0;
+}
+
+.tier__detent {
+	position: absolute;
+	inset-inline-start: 0;
+	inset-block-start: calc(var(--k) * 50vh);
+	inline-size: 1px;
+	block-size: 1px;
+	pointer-events: none;
 }
 
 .tier__title {
