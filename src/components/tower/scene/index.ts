@@ -347,6 +347,13 @@ export async function createTowerScene(opts: TowerOptions): Promise<TowerHandle>
 	}
 	/** The climb as the camera takes it, this frame (see `cameraAt`). */
 	let camAt = 0;
+	/**
+	 * Which side of a tier with stops the scroll is on, once it has left its stops: read from the
+	 * scroll itself, as the stops are, not from the eased climb that lags behind it. Off the scroll's
+	 * reading, leaving the last stop while the camera was still easing in read as being below the
+	 * tier, and the turn swung back to the first stop and forward again.
+	 */
+	const pastTier = (tier: number) => (climb ? climb.progress : smooth) > tier;
 	function doorPan(dt: number) {
 		const count = opts.doors.length;
 		if (count < 2) return 0;
@@ -355,7 +362,7 @@ export async function createTowerScene(opts: TowerOptions): Promise<TowerHandle>
 		if (stop && stop.tier === 1) {
 			const k = Math.floor(stop.at);
 			to = Math.min(count - 1, k + sstep(0.2, 0.8, stop.at - k));
-		} else to = smooth < 1 ? 0 : count - 1;
+		} else to = pastTier(1) ? count - 1 : 0;
 		doorAt += (to - doorAt) * damp(4, dt);
 		// the turn comes and goes with the climb's own move between the parks (parkEase), so the two add
 		// up to one steady turn: arriving, toward the first door as the camera comes in; leaving, away
@@ -385,7 +392,7 @@ export async function createTowerScene(opts: TowerOptions): Promise<TowerHandle>
 		if (stop && stop.tier === ARMILLARY_TIER) {
 			const k = Math.floor(stop.at);
 			to = Math.min(pathStops - 1, k + sstep(0.15, 0.85, stop.at - k));
-		} else to = smooth < ARMILLARY_TIER ? 0 : pathStops - 1;
+		} else to = pastTier(ARMILLARY_TIER) ? pathStops - 1 : 0;
 		pathAt += (to - pathAt) * damp(2.6, dt);
 		const k = Math.min(pathStops - 2, Math.floor(pathAt));
 		const t = sstep(0, 1, pathAt - k);
