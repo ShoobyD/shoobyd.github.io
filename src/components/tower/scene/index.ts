@@ -325,8 +325,8 @@ export async function createTowerScene(opts: TowerOptions): Promise<TowerHandle>
 	let doorAt = 0;
 	/**
 	 * How long (in tiers) the camera rests at a door on either side of its stop: the walk's own rest
-	 * (`sstep(0.2, 0.8)` in `doorPan`: 0.2 of a stop each side), a stop being a third of a tier (half
-	 * a viewport against a tier's 1.5, ../mode.ts).
+	 * (`sstep(0.2, 0.8)` in `doorPan`: 0.2 of a stop each side), a stop being a third of a tier (its
+	 * `--stop-span` against the tier's `--tier-span`, TierSection.vue).
 	 */
 	const DOOR_REST = 0.2 / 3;
 	/**

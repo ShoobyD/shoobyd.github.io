@@ -6,6 +6,7 @@
  * puts the table, as it stands, on the clipboard (and in the console) in the source's own format.
  */
 import type { OrbitView } from './dimensions';
+import { sectionHolds } from '../mode';
 
 const LABELS = ['התואר', 'הוראה', 'EqualWeb', 'היום'];
 const FIELDS: { key: keyof OrbitView; min: number; max: number; step: number }[] = [
@@ -22,7 +23,7 @@ export function createPathTuner(views: OrbitView[], section: HTMLElement) {
 		'position:fixed;left:12px;bottom:12px;z-index:9999;padding:10px 12px;background:rgb(20 18 16 / 0.88);color:#eee;font:12px/1.4 ui-monospace,monospace;border-radius:8px;box-shadow:0 6px 24px rgb(0 0 0 / 0.5);max-height:calc(100vh - 24px);overflow:auto';
 
 	const goTo = (k: number) => {
-		const hold = section.getBoundingClientRect().height - 1.5 * window.innerHeight;
+		const [hold] = sectionHolds([section]);
 		window.scrollTo({ top: section.offsetTop + (hold * k) / Math.max(1, views.length - 1), behavior: 'smooth' });
 	};
 	// the values in the source, for the resets

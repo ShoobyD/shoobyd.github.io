@@ -30,14 +30,17 @@ export function sectionTops(sections: HTMLElement[]) {
 
 /**
  * In the climb a tier marked `data-stops` holds the climb for a while: its section is taller
- * than the usual 1.5 viewports (TierSection.vue), and over that extra length, from the section's
- * top, the progress stays on the tier while the scroll steps through its stops. This is each
- * section's hold in px (0 for the others).
+ * than the usual span (TierSection.vue), and over that extra length, from the section's top, the
+ * progress stays on the tier while the scroll steps through its stops. This is each section's
+ * hold in px (0 for the others): how far below its top its last stop's mark sits.
  */
 export function sectionHolds(sections: HTMLElement[]) {
-	return sections.map((el) =>
-		el.dataset.stops ? Math.max(0, el.getBoundingClientRect().height - 1.5 * window.innerHeight) : 0,
-	);
+	return sections.map((el) => {
+		if (!el.dataset.stops) return 0;
+		const marks = el.querySelectorAll<HTMLElement>('.tier__detent');
+		const lastMark = marks[marks.length - 1];
+		return lastMark ? Math.max(0, lastMark.getBoundingClientRect().top - el.getBoundingClientRect().top) : 0;
+	});
 }
 
 /**

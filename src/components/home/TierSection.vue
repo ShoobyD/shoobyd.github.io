@@ -18,7 +18,7 @@ defineProps<{
 	tone?: string;
 	/**
 	 * In the 3D climb, the number of stops the tier holds the climb for (e.g. one per project on
-	 * the code tier): its scroll span grows by half a viewport per stop after the first, and the
+	 * the code tier): its scroll span grows by a third of a tier's per stop after the first, and the
 	 * scroll steps through them before the climb moves on (see ../tower/mode.ts).
 	 */
 	stops?: number;
@@ -36,8 +36,8 @@ defineProps<{
 		:data-stops="stops"
 		:style="stops ? { '--stops': stops } : undefined"
 	>
-		<!-- the scroll's rests: the tier's park, and each of its stops half a viewport apart (a fast
-		     scroll can't run past one, ./detents.ts) -->
+		<!-- the scroll's rests: the tier's park, and each of its stops a stop's span apart (a fast
+		     scroll can't run past one, ./detents.ts; the last one ends the tier's hold, ../tower/mode.ts) -->
 		<span v-for="k in stops || 1" :key="k" class="tier__detent" :style="{ '--k': k - 1 }" aria-hidden="true" />
 		<ArchPanel as="article" class="tier__panel" data-tier-panel>
 			<!-- the keystone, as the handle of the bottom sheet the panel becomes on narrow screens -->
@@ -64,21 +64,33 @@ defineProps<{
 
 <style scoped>
 /* ---------- the climb ----------
- * Each tier is a 1.5-viewport scroll span (the summit just one); the camera parks when a
+ * Each tier is a 1.5-viewport scroll span (3 on touch screens; the summit just one); the camera parks when a
  * section's top meets the viewport's. Panels are fixed at the inline-start, clear of the tower.
  * The climb's rules carry `:root`: the panel is also an ArchPanel, whose own scoped rules
  * (`position: relative`, its width, padding and corners) are just as specific, and the bundle
  * may well put them later, so without it the panels fall back into the page's flow. */
 :root .tier {
+	/* a tier's scroll span, and a stop's (a third of it) */
+	--tier-span: 150vh;
+	--stop-span: 50vh;
 	position: relative;
-	block-size: 150vh;
+	block-size: var(--tier-span);
 	scroll-margin-block-start: 0;
+}
+
+/* a finger covers far more of the page per swipe than a wheel: on touch screens the climb takes
+ * twice the scroll */
+@media (pointer: coarse) {
+	:root .tier {
+		--tier-span: 300vh;
+		--stop-span: 100vh;
+	}
 }
 
 .tier__detent {
 	position: absolute;
 	inset-inline-start: 0;
-	inset-block-start: calc(var(--k) * 50vh);
+	inset-block-start: calc(var(--k) * var(--stop-span));
 	inline-size: 1px;
 	block-size: 1px;
 	pointer-events: none;
@@ -153,9 +165,9 @@ h2.tier__title {
 	block-size: 100vh;
 }
 
-/* a tier with stops holds the climb: half a viewport more per stop after the first */
+/* a tier with stops holds the climb: a stop's span more per stop after the first */
 :root .tier[data-stops] {
-	block-size: calc(150vh + (var(--stops) - 1) * 50vh);
+	block-size: calc(var(--tier-span) + (var(--stops) - 1) * var(--stop-span));
 }
 
 :root .tier__panel {

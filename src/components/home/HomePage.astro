@@ -315,6 +315,11 @@ const elsewhere = [
 	:root [data-tower-chrome] {
 		transition: opacity var(--sd-dur) var(--sd-ease), visibility 0s;
 	}
+	/* the way up from the base is the camera's longest (from far out on the plain in to the code
+	 * tier's doorways, ../tower/scene/dimensions.ts): it takes twice a tier's scroll */
+	:root #tier-base {
+		block-size: calc(2 * var(--tier-span));
+	}
 	/* the name at the base keeps to one line: its size follows the panel's width (17cqi fits it
 	 * with a little to spare), up to the usual h1 size where there is room */
 	#tier-base [data-tier-panel] {
