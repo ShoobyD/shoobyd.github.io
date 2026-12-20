@@ -11,7 +11,7 @@ The same API runs on two addresses, because some networks block one of them: Pel
 | `shoobyd-tower-leaderboard.bmusty.workers.dev` | The Worker | `wrangler.toml` |
 | `shoobyd-tower-leaderboard.pages.dev` | A Cloudflare Pages project in advanced mode: `pages/public/_worker.js` is the same Worker (`src/index.ts`) | `pages/wrangler.toml` |
 
-Both are bound to the same D1 database, so they are two doors to one board: a run's ticket from one is good on the other. Keep `[vars]` and `[[d1_databases]]` the same in both configs. Creating the Pages project takes `--force`: without it, Wrangler sends it to Workers instead, which only gives a `workers.dev` address. Once the project exists, the other Pages commands reach it without it. The Worker keeps its logs for a few days (Observability in the dashboard); the Pages project only has live logs (`npx wrangler pages deployment tail --cwd pages`).
+Both are bound to the same D1 database, so they are two doors to one board: a run's ticket from one is good on the other. The site picks between them by itself (`src/components/tower/leaderboard.ts`): it asks both at first, remembers the one that answered, and turns to the other when that one stops answering. Keep `[vars]` and `[[d1_databases]]` the same in both configs. Creating the Pages project takes `--force`: without it, Wrangler sends it to Workers instead, which only gives a `workers.dev` address. Once the project exists, the other Pages commands reach it without it. The Worker keeps its logs for a few days (Observability in the dashboard); the Pages project only has live logs (`npx wrangler pages deployment tail --cwd pages`).
 
 ## API
 
