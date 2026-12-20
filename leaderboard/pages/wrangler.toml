@@ -1,0 +1,23 @@
+# The same leaderboard API as ../wrangler.toml, on a second address: a Cloudflare Pages project on
+# *.pages.dev, for networks that block *.workers.dev (Pelephone's DNS, and the virtual operators
+# on its network, drop every workers.dev name). Both run the same code (public/_worker.js imports
+# ../src/index.ts) against the same D1 database, so they are two doors to one board.
+#   npm run deploy          (in leaderboard/: deploys the Worker and this project)
+# The admin key for deleting entries is a secret here too, the same key as the Worker's:
+#   npx wrangler pages secret put ADMIN_TOKEN --cwd pages
+#
+# Keep [vars] and [[d1_databases]] the same as in ../wrangler.toml.
+
+name = "shoobyd-tower-leaderboard"
+pages_build_output_dir = "./public"
+compatibility_date = "2026-10-01"
+
+[vars]
+# origins allowed to call the API (the live site, plus local dev and preview)
+ALLOWED_ORIGINS = "https://shoobyd.github.io,http://localhost:4321,http://localhost:4399"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "tower-leaderboard"
+database_id = "c24e624a-0129-4862-9bba-01407b558cd2"
+

@@ -5,7 +5,10 @@
   "description": "Leaderboard API for the Tower of Babel brick-stacking game on shoobyd.github.io (Cloudflare Worker + D1).",
   "scripts": {
     "dev": "wrangler dev",
-    "deploy": "wrangler deploy",
+    "dev:pages": "wrangler pages dev --cwd pages --persist-to ../.wrangler/state --ip 127.0.0.1 --port 8790",
+    "deploy": "npm run deploy:worker && npm run deploy:pages",
+    "deploy:worker": "wrangler deploy",
+    "deploy:pages": "wrangler pages deploy --cwd pages --branch master",
     "migrate:local": "wrangler d1 migrations apply tower-leaderboard --local",
     "migrate:remote": "wrangler d1 migrations apply tower-leaderboard --remote",
     "typecheck": "tsc --noEmit"
