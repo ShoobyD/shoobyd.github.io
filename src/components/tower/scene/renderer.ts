@@ -31,7 +31,10 @@ export function createRenderer(
 	camera: THREE.Camera,
 	{ shadows = true } = {},
 ): Stage {
-	const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+	// no antialias: the scene is drawn into the composer's buffer, which has no samples, and the
+	// screen only gets the output pass's full-screen quad, so a multisampled screen would smooth
+	// nothing and only cost memory
+	const renderer = new THREE.WebGLRenderer({ canvas, powerPreference: 'high-performance' });
 	renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 	renderer.setSize(window.innerWidth, window.innerHeight, false);
 	renderer.shadowMap.enabled = shadows;
