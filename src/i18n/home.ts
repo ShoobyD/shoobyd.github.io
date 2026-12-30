@@ -211,7 +211,7 @@ export const home: Record<Lang, HomeCopy> = {
 			title: 'ניסיון והשכלה',
 			path: [
 				{
-					years: '2018–היום',
+					years: '2018–2026',
 					role: 'מפתח פרונטאנד בכיר',
 					org: 'Pic-Time',
 					details: ['הובלת הפיתוח של פלטפורמת SaaS לצלמים.', 'ארכיטקטורה, תשתיות משותפות ומערכות ליבה.'],
@@ -348,10 +348,10 @@ export const home: Record<Lang, HomeCopy> = {
 			title: 'Experience & Education',
 			path: [
 				{
-					years: '2018–present',
+					years: '2018–2026',
 					role: 'Senior Frontend Engineer',
 					org: 'Pic-Time',
-					details: ['Leading development of a SaaS platform for photographers.', 'Architecture, shared infrastructure and core systems.'],
+					details: ['Led development of a SaaS platform for photographers.', 'Architecture, shared infrastructure and core systems.'],
 				},
 				{
 					years: '2015–2018',
